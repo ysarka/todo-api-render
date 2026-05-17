@@ -102,72 +102,127 @@ jobs:
                     )
                   ' report.json
 
-            # 4) Surface each category result. The autograding-command-grader
-            #    awards full points iff the inline `jq` test exits 0.
+            # 4) Per-category detail steps (always visible, even on failure).
+            #    These run before the autograding-command-grader steps so students
+            #    see exactly what failed before the pass/fail verdict.
+
+            - name: "Details: Health"
+              if: always()
+              run: |
+                  if ! jq -e '.categories' report.json > /dev/null 2>&1; then exit 0; fi
+                  jq -r '.categories[] | select(.name=="health") |
+                    "Score:  \(.awarded)/\(.max) pts",
+                    "Checks: \(.passed) passed, \(.failed) failed",
+                    if (.errors | length) > 0 then "\nFailed checks:", (.errors[] | "  * " + .)
+                    else "\nAll checks passed." end
+                  ' report.json
 
             - name: Health (2 pts)
               id: cat_health
               uses: classroom-resources/autograding-command-grader@v1
               with:
                   test-name: Health (2 pts)
-                  command: >-
-                      jq -r ".categories[] | select(.name==\"health\") | .errors[] | \"  * \" + ." report.json 2>/dev/null || true;
-                      jq -e ".categories[] | select(.name==\"health\") | .awarded == .max" report.json
+                  command: jq -e '.categories[] | select(.name=="health") | .awarded == .max' report.json
                   max-score: 2
                   timeout: 1
+
+            - name: "Details: Auth"
+              if: always()
+              run: |
+                  if ! jq -e '.categories' report.json > /dev/null 2>&1; then exit 0; fi
+                  jq -r '.categories[] | select(.name=="auth") |
+                    "Score:  \(.awarded)/\(.max) pts",
+                    "Checks: \(.passed) passed, \(.failed) failed",
+                    if (.errors | length) > 0 then "\nFailed checks:", (.errors[] | "  * " + .)
+                    else "\nAll checks passed." end
+                  ' report.json
 
             - name: Auth (6 pts)
               id: cat_auth
               uses: classroom-resources/autograding-command-grader@v1
               with:
                   test-name: Auth (6 pts)
-                  command: >-
-                      jq -r ".categories[] | select(.name==\"auth\") | .errors[] | \"  * \" + ." report.json 2>/dev/null || true;
-                      jq -e ".categories[] | select(.name==\"auth\") | .awarded == .max" report.json
+                  command: jq -e '.categories[] | select(.name=="auth") | .awarded == .max' report.json
                   max-score: 6
                   timeout: 1
+
+            - name: "Details: Todo CRUD"
+              if: always()
+              run: |
+                  if ! jq -e '.categories' report.json > /dev/null 2>&1; then exit 0; fi
+                  jq -r '.categories[] | select(.name=="crud") |
+                    "Score:  \(.awarded)/\(.max) pts",
+                    "Checks: \(.passed) passed, \(.failed) failed",
+                    if (.errors | length) > 0 then "\nFailed checks:", (.errors[] | "  * " + .)
+                    else "\nAll checks passed." end
+                  ' report.json
 
             - name: Todo CRUD (10 pts)
               id: cat_crud
               uses: classroom-resources/autograding-command-grader@v1
               with:
                   test-name: Todo CRUD (10 pts)
-                  command: >-
-                      jq -r ".categories[] | select(.name==\"crud\") | .errors[] | \"  * \" + ." report.json 2>/dev/null || true;
-                      jq -e ".categories[] | select(.name==\"crud\") | .awarded == .max" report.json
+                  command: jq -e '.categories[] | select(.name=="crud") | .awarded == .max' report.json
                   max-score: 10
                   timeout: 1
+
+            - name: "Details: Filtering"
+              if: always()
+              run: |
+                  if ! jq -e '.categories' report.json > /dev/null 2>&1; then exit 0; fi
+                  jq -r '.categories[] | select(.name=="filtering") |
+                    "Score:  \(.awarded)/\(.max) pts",
+                    "Checks: \(.passed) passed, \(.failed) failed",
+                    if (.errors | length) > 0 then "\nFailed checks:", (.errors[] | "  * " + .)
+                    else "\nAll checks passed." end
+                  ' report.json
 
             - name: Filtering (8 pts)
               id: cat_filtering
               uses: classroom-resources/autograding-command-grader@v1
               with:
                   test-name: Filtering (8 pts)
-                  command: >-
-                      jq -r ".categories[] | select(.name==\"filtering\") | .errors[] | \"  * \" + ." report.json 2>/dev/null || true;
-                      jq -e ".categories[] | select(.name==\"filtering\") | .awarded == .max" report.json
+                  command: jq -e '.categories[] | select(.name=="filtering") | .awarded == .max' report.json
                   max-score: 8
                   timeout: 1
+
+            - name: "Details: Isolation"
+              if: always()
+              run: |
+                  if ! jq -e '.categories' report.json > /dev/null 2>&1; then exit 0; fi
+                  jq -r '.categories[] | select(.name=="isolation") |
+                    "Score:  \(.awarded)/\(.max) pts",
+                    "Checks: \(.passed) passed, \(.failed) failed",
+                    if (.errors | length) > 0 then "\nFailed checks:", (.errors[] | "  * " + .)
+                    else "\nAll checks passed." end
+                  ' report.json
 
             - name: Isolation (5 pts)
               id: cat_isolation
               uses: classroom-resources/autograding-command-grader@v1
               with:
                   test-name: Isolation (5 pts)
-                  command: >-
-                      jq -r ".categories[] | select(.name==\"isolation\") | .errors[] | \"  * \" + ." report.json 2>/dev/null || true;
-                      jq -e ".categories[] | select(.name==\"isolation\") | .awarded == .max" report.json
+                  command: jq -e '.categories[] | select(.name=="isolation") | .awarded == .max' report.json
                   max-score: 5
                   timeout: 1
+
+            - name: "Details: Edge cases"
+              if: always()
+              run: |
+                  if ! jq -e '.categories' report.json > /dev/null 2>&1; then exit 0; fi
+                  jq -r '.categories[] | select(.name=="edge") |
+                    "Score:  \(.awarded)/\(.max) pts",
+                    "Checks: \(.passed) passed, \(.failed) failed",
+                    if (.errors | length) > 0 then "\nFailed checks:", (.errors[] | "  * " + .)
+                    else "\nAll checks passed." end
+                  ' report.json
 
             - name: Edge cases (6 pts)
               id: cat_edge
               uses: classroom-resources/autograding-command-grader@v1
               with:
                   test-name: Edge cases (6 pts)
-                  command: >-
-                      jq -r ".categories[] | select(.name==\"edge\") | .errors[] | \"  * \" + ." report.json 2>/dev/null || true;
-                      jq -e ".categories[] | select(.name==\"edge\") | .awarded == .max" report.json
+                  command: jq -e '.categories[] | select(.name=="edge") | .awarded == .max' report.json
                   max-score: 6
                   timeout: 1
 

@@ -86,7 +86,23 @@ jobs:
                       exit 1
                   fi
 
-            # 3) Surface each category result. The autograding-command-grader
+            # 3) Human-readable summary — visible even when a category fails.
+            - name: Grade summary
+              if: always()
+              run: |
+                  if ! jq -e '.categories' report.json > /dev/null 2>&1; then exit 0; fi
+                  jq -r '
+                    "Score: \(.total)/\(.max) pts",
+                    "",
+                    (.categories[] |
+                      "[\(if .awarded == .max then "PASS" else "FAIL" end)] \(.name): \(.awarded)/\(.max) pts  (\(.passed) passed, \(.failed) failed)" +
+                      if (.errors | length) > 0 then
+                        "\n" + (.errors[] | "     * " + .)
+                      else "" end
+                    )
+                  ' report.json
+
+            # 4) Surface each category result. The autograding-command-grader
             #    awards full points iff the inline `jq` test exits 0.
 
             - name: Health (2 pts)
@@ -94,7 +110,9 @@ jobs:
               uses: classroom-resources/autograding-command-grader@v1
               with:
                   test-name: Health (2 pts)
-                  command: jq -e '.categories[] | select(.name=="health") | .awarded == .max' report.json
+                  command: >-
+                      jq -r ".categories[] | select(.name==\"health\") | .errors[] | \"  * \" + ." report.json 2>/dev/null || true;
+                      jq -e ".categories[] | select(.name==\"health\") | .awarded == .max" report.json
                   max-score: 2
                   timeout: 1
 
@@ -103,7 +121,9 @@ jobs:
               uses: classroom-resources/autograding-command-grader@v1
               with:
                   test-name: Auth (6 pts)
-                  command: jq -e '.categories[] | select(.name=="auth") | .awarded == .max' report.json
+                  command: >-
+                      jq -r ".categories[] | select(.name==\"auth\") | .errors[] | \"  * \" + ." report.json 2>/dev/null || true;
+                      jq -e ".categories[] | select(.name==\"auth\") | .awarded == .max" report.json
                   max-score: 6
                   timeout: 1
 
@@ -112,7 +132,9 @@ jobs:
               uses: classroom-resources/autograding-command-grader@v1
               with:
                   test-name: Todo CRUD (10 pts)
-                  command: jq -e '.categories[] | select(.name=="crud") | .awarded == .max' report.json
+                  command: >-
+                      jq -r ".categories[] | select(.name==\"crud\") | .errors[] | \"  * \" + ." report.json 2>/dev/null || true;
+                      jq -e ".categories[] | select(.name==\"crud\") | .awarded == .max" report.json
                   max-score: 10
                   timeout: 1
 
@@ -121,7 +143,9 @@ jobs:
               uses: classroom-resources/autograding-command-grader@v1
               with:
                   test-name: Filtering (8 pts)
-                  command: jq -e '.categories[] | select(.name=="filtering") | .awarded == .max' report.json
+                  command: >-
+                      jq -r ".categories[] | select(.name==\"filtering\") | .errors[] | \"  * \" + ." report.json 2>/dev/null || true;
+                      jq -e ".categories[] | select(.name==\"filtering\") | .awarded == .max" report.json
                   max-score: 8
                   timeout: 1
 
@@ -130,7 +154,9 @@ jobs:
               uses: classroom-resources/autograding-command-grader@v1
               with:
                   test-name: Isolation (5 pts)
-                  command: jq -e '.categories[] | select(.name=="isolation") | .awarded == .max' report.json
+                  command: >-
+                      jq -r ".categories[] | select(.name==\"isolation\") | .errors[] | \"  * \" + ." report.json 2>/dev/null || true;
+                      jq -e ".categories[] | select(.name==\"isolation\") | .awarded == .max" report.json
                   max-score: 5
                   timeout: 1
 
@@ -139,7 +165,9 @@ jobs:
               uses: classroom-resources/autograding-command-grader@v1
               with:
                   test-name: Edge cases (6 pts)
-                  command: jq -e '.categories[] | select(.name=="edge") | .awarded == .max' report.json
+                  command: >-
+                      jq -r ".categories[] | select(.name==\"edge\") | .errors[] | \"  * \" + ." report.json 2>/dev/null || true;
+                      jq -e ".categories[] | select(.name==\"edge\") | .awarded == .max" report.json
                   max-score: 6
                   timeout: 1
 

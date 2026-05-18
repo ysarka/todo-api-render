@@ -88,6 +88,7 @@ fun Route.registerRoutes(store: InMemoryStore, auth: TokenAuthService) {
 
     get("/todos") {
         val user = call.requireUser(auth) ?: return@get
+
         val completed = call.request.queryParameters["completed"]?.let {
             when (it) {
                 "true" -> true
@@ -95,28 +96,41 @@ fun Route.registerRoutes(store: InMemoryStore, auth: TokenAuthService) {
                 else -> return@get call.error(HttpStatusCode.UnprocessableEntity, "unprocessable", "invalid completed")
             }
         }
+
         val tag = call.request.queryParameters["tag"]
         val q = call.request.queryParameters["q"]
+
         val sort = call.request.queryParameters["sort"] ?: "-created"
         if (sort !in setOf("created", "-created", "title", "-title")) {
             return@get call.error(HttpStatusCode.UnprocessableEntity, "unprocessable", "invalid sort")
         }
-        val limit = call.request.queryParameters["limit"]?.toIntOrNull() ?: 20
-        val offset = call.request.queryParameters["offset"]?.toIntOrNull() ?: 0
+
+        val limitParam = call.request.queryParameters["limit"]
+        val offsetParam = call.request.queryParameters["offset"]
+
+        val limit = if (limitParam == null) 20 else limitParam.toIntOrNull()
+            ?: return@get call.error(HttpStatusCode.UnprocessableEntity, "unprocessable", "invalid limit")
+
+        val offset = if (offsetParam == null) 0 else offsetParam.toIntOrNull()
+            ?: return@get call.error(HttpStatusCode.UnprocessableEntity, "unprocessable", "invalid offset")
+
         if (limit !in 1..100 || offset < 0) {
             return@get call.error(HttpStatusCode.UnprocessableEntity, "unprocessable", "invalid pagination")
         }
 
         var todos = store.listTodosForUser(user.id).asSequence()
+
         if (completed != null) todos = todos.filter { it.completed == completed }
         if (tag != null) todos = todos.filter { it.tags.contains(tag) }
         if (q != null) todos = todos.filter { it.title.contains(q, ignoreCase = true) }
+
         val sorted = when (sort) {
             "created" -> todos.sortedBy { it.createdAt }.toList()
             "-created" -> todos.sortedByDescending { it.createdAt }.toList()
             "title" -> todos.sortedBy { it.title }.toList()
             else -> todos.sortedByDescending { it.title }.toList()
         }
+
         call.respond(sorted.drop(offset).take(limit).map { it.toResponse() })
     }
 

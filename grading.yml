@@ -8,5 +8,5 @@
 #
 # Both fields must be non-empty for the autograder to run.
 
-studentId: REPLACE_ME
-deployedUrl: REPLACE_ME
+studentId: ysarka
+deployedUrl: https://todo-api-render-0r1m.onrender.com

@@ -219,14 +219,20 @@ private fun Todo.toResponse(): TodoResponse = TodoResponse(
     description = description,
     tags = tags,
     completed = completed,
-    createdAt = Instant.ofEpochMilli(createdAt).toString(),
-    updatedAt = Instant.ofEpochMilli(updatedAt).toString(),
+    createdAt = formatTime(createdAt),
+    updatedAt = formatTime(updatedAt),
 )
 
 private fun validUsername(username: String) = usernameRegex.matches(username)
 
 private fun validPassword(password: String) =
     password.length in 6..128 && password.all { it.code in 32..126 }
+
+private fun formatTime(epochMillis: Long): String {
+    return Instant.ofEpochMilli(epochMillis)
+        .truncatedTo(java.time.temporal.ChronoUnit.SECONDS)
+        .toString()
+}
 
 private fun validTitle(title: String) = title.length in 1..200
 

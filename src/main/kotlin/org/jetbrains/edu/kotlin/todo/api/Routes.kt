@@ -30,6 +30,7 @@ import org.jetbrains.edu.kotlin.todo.domain.User
 import org.jetbrains.edu.kotlin.todo.storage.InMemoryStore
 import org.jetbrains.edu.kotlin.todo.storage.UsernameTakenException
 import java.time.Instant
+import io.ktor.server.response.respond
 
 private const val MAX_BODY_BYTES = 64 * 1024
 private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -159,17 +160,22 @@ fun Route.registerRoutes(store: InMemoryStore, auth: TokenAuthService) {
         val todo = call.todoByPathId(store) ?: return@delete
         if (todo.ownerId != user.id) return@delete call.error(HttpStatusCode.Forbidden, "forbidden", "todo belongs to another user")
         store.deleteTodo(todo.id)
-        call.respondText("", status = HttpStatusCode.NoContent)
+        call.response.status(HttpStatusCode.NoContent)
     }
 }
 
 private suspend inline fun <reified T> ApplicationCall.readJsonOrError(): T? {
     val ct = request.header(HttpHeaders.ContentType)
-    if (ct == null || !ct.lowercase().startsWith(ContentType.Application.Json.toString())) {
+    if (ct == null || !ct.lowercase().contains("application/json")) {
         error(HttpStatusCode.BadRequest, "bad_request", "expected application/json")
         return null
     }
-    val body = receiveText()
+    val body = try {
+        receiveText()
+    } catch (_: Exception) {
+        error(HttpStatusCode.BadRequest, "bad_request", "malformed JSON")
+        return null
+    }
     if (body.toByteArray(Charsets.UTF_8).size > MAX_BODY_BYTES) {
         error(HttpStatusCode.PayloadTooLarge, "payload_too_large", "request body too large")
         return null
